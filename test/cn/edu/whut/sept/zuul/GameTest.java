@@ -2,8 +2,13 @@ package cn.edu.whut.sept.zuul;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Game 类的单元测试，覆盖房间移动与房间历史记录行为。
@@ -52,5 +57,72 @@ class GameTest
         game.processCommand(new Command("go", "north"));
 
         assertEquals(before, game.getRoomHistorySize(), "没有对应出口时不应记录历史");
+    }
+
+    /**
+     * back 命令应回到移动前的房间，并消耗掉对应的历史记录。
+     */
+    @Test
+    void backReturnsToPreviousRoom()
+    {
+        Game game = new Game();
+        Room start = game.getCurrentRoom();
+
+        game.processCommand(new Command("go", "east"));
+        game.processCommand(new Command("back", null));
+
+        assertSame(start, game.getCurrentRoom(), "back 应回到移动前所在的房间");
+        assertEquals(0, game.getRoomHistorySize(), "回退后该条历史应被弹出");
+    }
+
+    /**
+     * 连续多次移动后，可逐层回退到游戏起点。
+     */
+    @Test
+    void backCanStepThroughSeveralRooms()
+    {
+        Game game = new Game();
+
+        game.processCommand(new Command("go", "east"));
+        game.processCommand(new Command("go", "west"));
+        game.processCommand(new Command("back", null));
+        assertEquals("in a lecture theater", game.getCurrentRoom().getShortDescription());
+
+        game.processCommand(new Command("back", null));
+        assertEquals("outside the main entrance of the university",
+                game.getCurrentRoom().getShortDescription());
+        assertEquals(0, game.getRoomHistorySize());
+    }
+
+    /**
+     * 在游戏起点执行 back 时，玩家位置不变并给出提示。
+     */
+    @Test
+    void backAtStartKeepsPlayerInPlaceAndPrintsHint()
+    {
+        Game game = new Game();
+        Room start = game.getCurrentRoom();
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream original = System.out;
+        System.setOut(new PrintStream(output));
+        try {
+            game.processCommand(new Command("back", null));
+        }
+        finally {
+            System.setOut(original);
+        }
+
+        assertSame(start, game.getCurrentRoom(), "起点处 back 不应改变当前房间");
+        assertTrue(output.toString().contains("can't go back"), "应提示无法继续回退");
+    }
+
+    /**
+     * back 必须已在命令表中注册，否则解析器无法识别。
+     */
+    @Test
+    void backIsARecognisedCommand()
+    {
+        assertTrue(new CommandWords().isCommand("back"), "back 应被识别为合法命令");
     }
 }

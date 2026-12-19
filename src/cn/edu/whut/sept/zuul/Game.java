@@ -134,6 +134,9 @@ public class Game
         else if (commandWord.equals("go")) {
             goRoom(command);
         }
+        else if (commandWord.equals("back")) {
+            goBack(command);
+        }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
         }
@@ -182,6 +185,27 @@ public class Game
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行back指令，把玩家带回上一个房间.
+     * 若历史栈为空（玩家位于游戏起点），则打印提示并保持当前房间不变.
+     * @param command 待处理的back指令
+     */
+    private void goBack(Command command)
+    {
+        if(command.hasSecondWord()) {
+            System.out.println("Back what?");
+            return;
+        }
+
+        if(roomHistory.isEmpty()) {
+            System.out.println("You can't go back any further!");
+            return;
+        }
+
+        currentRoom = roomHistory.pop();
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
