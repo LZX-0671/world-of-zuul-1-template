@@ -13,18 +13,41 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.Stack;
+
 public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    /** 玩家走过的房间历史：栈顶始终是进入当前房间之前所在的房间。 */
+    private Stack<Room> roomHistory;
 
     /**
-     * 创建游戏并初始化内部数据和解析器.
+     * 创建游戏并初始化内部数据、房间历史栈和解析器.
      */
     public Game()
     {
+        roomHistory = new Stack<>();
         createRooms();
         parser = new Parser();
+    }
+
+    /**
+     * 返回玩家当前所在的房间.
+     * @return 当前房间对象
+     */
+    public Room getCurrentRoom()
+    {
+        return currentRoom;
+    }
+
+    /**
+     * 返回已记录的房间历史数量，用于测试与调试.
+     * @return 历史栈中保存的房间数量
+     */
+    int getRoomHistorySize()
+    {
+        return roomHistory.size();
     }
 
     /**
@@ -91,10 +114,11 @@ public class Game
 
     /**
      * 执行用户输入的游戏指令.
+     * 此处放宽为包可见，便于同包下的单元测试直接构造Command对象进行验证.
      * @param command 待处理的游戏指令，由解析器从用户输入内容生成.
      * @return 如果执行的是游戏结束指令，则返回true，否则返回false.
      */
-    private boolean processCommand(Command command)
+    boolean processCommand(Command command)
     {
         boolean wantToQuit = false;
 
@@ -153,6 +177,8 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            // 成功移动前先把当前房间压入历史栈，供 back 命令回退使用。
+            roomHistory.push(currentRoom);
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
