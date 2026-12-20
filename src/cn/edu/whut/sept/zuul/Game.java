@@ -64,6 +64,14 @@ public class Game
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
 
+        // 为各房间放置初始物品，演示房间可存放任意数量的物件
+        outside.addItem(new Item("lamp", "a brass lamp", 3));
+        theater.addItem(new Item("book", "a thick textbook", 4));
+        pub.addItem(new Item("beer", "a glass of beer", 1));
+        lab.addItem(new Item("laptop", "a heavy laptop", 6));
+        lab.addItem(new Item("coffee", "a cup of coffee", 1));
+        office.addItem(new Item("key", "a small brass key", 1));
+
         // initialise room exits
         outside.setExit("east", theater);
         outside.setExit("south", lab);
@@ -137,6 +145,9 @@ public class Game
         else if (commandWord.equals("back")) {
             goBack(command);
         }
+        else if (commandWord.equals("look")) {
+            look(command);
+        }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
         }
@@ -185,6 +196,19 @@ public class Game
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行look指令，打印当前房间的描述、出口以及房间内放置的所有物件.
+     * @param command 待处理的look指令
+     */
+    private void look(Command command)
+    {
+        if(command.hasSecondWord()) {
+            System.out.println("Look what?");
+            return;
+        }
+        System.out.println(currentRoom.getFullDescription());
     }
 
     /**
