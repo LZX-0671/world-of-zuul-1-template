@@ -70,6 +70,19 @@ class RoomTest
     }
 
     @Test
+    void totalItemWeightSumsAllItems()
+    {
+        Room room = new Room("a test room");
+        room.addItem(new Item("lamp", "a brass lamp", 3));
+        room.addItem(new Item("book", "a thick book", 5));
+
+        assertEquals(8, room.getTotalItemWeight());
+
+        room.removeItem("book");
+        assertEquals(3, room.getTotalItemWeight());
+    }
+
+    @Test
     void fullDescriptionIncludesRoomExitsAndItems()
     {
         Room room = new Room("a test room");

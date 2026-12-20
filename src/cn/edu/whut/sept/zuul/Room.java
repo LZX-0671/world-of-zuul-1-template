@@ -102,6 +102,19 @@ public class Room
     }
 
     /**
+     * 计算房间内所有物件的重量总和.
+     * @return 房间内物件总重量
+     */
+    public int getTotalItemWeight()
+    {
+        int total = 0;
+        for (Item item : items.values()) {
+            total += item.getWeight();
+        }
+        return total;
+    }
+
+    /**
      * 返回房间内物件的清单文本.
      * @return 物件清单；若房间为空则给出相应提示
      */

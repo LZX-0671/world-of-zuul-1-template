@@ -13,6 +13,7 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.Collection;
 import java.util.Stack;
 
 public class Game
@@ -166,6 +167,9 @@ public class Game
         else if (commandWord.equals("drop")) {
             dropItem(command);
         }
+        else if (commandWord.equals("items")) {
+            showItems(command);
+        }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
         }
@@ -279,6 +283,44 @@ public class Game
 
         currentRoom.addItem(item);
         System.out.println("You dropped the " + itemName + ".");
+    }
+
+    /**
+     * 执行items指令，分别列出当前房间与玩家背包中的物件，
+     * 并给出两者的总重量以及玩家的负重上限.
+     * @param command 待处理的items指令
+     */
+    private void showItems(Command command)
+    {
+        if(command.hasSecondWord()) {
+            System.out.println("Items what?");
+            return;
+        }
+
+        System.out.println("Items in this room:");
+        printItemLines(currentRoom.getItems());
+        System.out.println("Room total weight: " + currentRoom.getTotalItemWeight());
+
+        System.out.println();
+        System.out.println("Your backpack:");
+        printItemLines(player.getItems());
+        System.out.println("Backpack total weight: " + player.getTotalWeight()
+                + " / " + player.getMaxWeight());
+    }
+
+    /**
+     * 逐行打印物件清单，清单为空时给出提示.
+     * @param items 待打印的物件集合
+     */
+    private void printItemLines(Collection<Item> items)
+    {
+        if(items.isEmpty()) {
+            System.out.println("  nothing here");
+            return;
+        }
+        for(Item item : items) {
+            System.out.println("  " + item.getLongDescription());
+        }
     }
 
     /**
