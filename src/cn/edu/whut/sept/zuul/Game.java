@@ -19,15 +19,18 @@ public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    /** 玩家对象，保存背包与负重上限。 */
+    private Player player;
     /** 玩家走过的房间历史：栈顶始终是进入当前房间之前所在的房间。 */
     private Stack<Room> roomHistory;
 
     /**
-     * 创建游戏并初始化内部数据、房间历史栈和解析器.
+     * 创建游戏并初始化内部数据、玩家、房间历史栈和解析器.
      */
     public Game()
     {
         roomHistory = new Stack<>();
+        player = new Player("Adventurer", 10);
         createRooms();
         parser = new Parser();
     }
@@ -48,6 +51,15 @@ public class Game
     int getRoomHistorySize()
     {
         return roomHistory.size();
+    }
+
+    /**
+     * 返回玩家对象，用于测试与调试.
+     * @return 当前玩家对象
+     */
+    Player getPlayer()
+    {
+        return player;
     }
 
     /**
@@ -148,6 +160,12 @@ public class Game
         else if (commandWord.equals("look")) {
             look(command);
         }
+        else if (commandWord.equals("take")) {
+            takeItem(command);
+        }
+        else if (commandWord.equals("drop")) {
+            dropItem(command);
+        }
         else if (commandWord.equals("quit")) {
             wantToQuit = quit(command);
         }
@@ -209,6 +227,58 @@ public class Game
             return;
         }
         System.out.println(currentRoom.getFullDescription());
+    }
+
+    /**
+     * 执行take指令，把当前房间中的指定物件放入玩家背包.
+     * 若物件不存在或放入后超过负重上限，则打印提示且保持房间与背包不变.
+     * @param command 待处理的take指令
+     */
+    private void takeItem(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Take what?");
+            return;
+        }
+
+        String itemName = command.getSecondWord();
+        Item item = currentRoom.getItem(itemName);
+        if(item == null) {
+            System.out.println("There is no " + itemName + " here.");
+            return;
+        }
+
+        if(!player.addItem(item)) {
+            System.out.println("You can't carry that much! Current weight: "
+                    + player.getTotalWeight() + ", item weight: " + item.getWeight()
+                    + ", limit: " + player.getMaxWeight() + ".");
+            return;
+        }
+
+        currentRoom.removeItem(itemName);
+        System.out.println("You took the " + itemName + ".");
+    }
+
+    /**
+     * 执行drop指令，把玩家背包中的指定物件放回当前房间.
+     * @param command 待处理的drop指令
+     */
+    private void dropItem(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Drop what?");
+            return;
+        }
+
+        String itemName = command.getSecondWord();
+        Item item = player.removeItem(itemName);
+        if(item == null) {
+            System.out.println("You don't have a " + itemName + ".");
+            return;
+        }
+
+        currentRoom.addItem(item);
+        System.out.println("You dropped the " + itemName + ".");
     }
 
     /**
